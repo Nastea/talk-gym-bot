@@ -1,4 +1,4 @@
-import { PROMPTS } from '../content/prompts.ro';
+import { INTRO_PROMPT, PROMPTS } from '../content/prompts.ro';
 import { COMMUNITY_ID, type Ctx, used } from '../context';
 import { t } from '../i18n';
 import { localDay, localHour } from '../time';
@@ -12,6 +12,12 @@ export function randomPrompt(exclude?: number): { index: number; text: string } 
 }
 
 export async function sendPrompt(ctx: Ctx, chatId: number, exclude?: number): Promise<void> {
+  // Until the first counted recording, the suggestion is always the introduction video.
+  const first = await ctx.db.first('SELECT 1 FROM submissions WHERE community_id = ? AND user_id = ? AND status = ? LIMIT 1', COMMUNITY_ID, chatId, 'counted');
+  if (!first) {
+    await ctx.tg.sendMessage(chatId, `${t().promptFirst}\n\n<i>${INTRO_PROMPT}</i>`);
+    return;
+  }
   const p = randomPrompt(exclude);
   await ctx.tg.sendMessage(chatId, `${t().promptIntro}\n\n<i>${p.text}</i>`, {
     reply_markup: inline([[[t().btn.anotherPrompt, `pr:${p.index}`]]]),

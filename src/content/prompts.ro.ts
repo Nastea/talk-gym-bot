@@ -10,6 +10,10 @@ export interface Prompt {
   text: string;
 }
 
+/** Suggested topic for a member's FIRST recording (shown until they have one counted recording). */
+export const INTRO_PROMPT =
+  'Prima ta înregistrare e o prezentare: spune cine ești, de ce ai venit în comunitate și de ce ai avea nevoie — ce vrei să exersezi sau să schimbi în felul în care vorbești.';
+
 export const PROMPTS: Prompt[] = [
   // Vorbit spontan
   { skill: 'spontan', text: 'Pornește camera și descrie ce vezi în jurul tău chiar acum, ca și cum i-ai povesti cuiva care n-a fost niciodată acolo.' },

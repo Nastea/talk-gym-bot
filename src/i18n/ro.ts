@@ -109,8 +109,8 @@ const ro = {
 
   joinRequestDeclined: (community: string) =>
     `Ca să intri în ${esc(community)}, începe aici: citește regulile și acceptă-le, apoi primești linkul personal.`,
-  welcomeInGroupPrivate: (community: string) =>
-    `Bine ai venit în ${esc(community)}! Cronometrul pornește acum. Prima înregistrare poate fi oricât de simplă: un minut în care spui ce ai pe suflet sau ce ai observat azi.`,
+  welcomeInGroupPrivate: (community: string, intro: string) =>
+    `Bine ai venit în ${esc(community)}! Cronometrul pornește acum.\n\n${intro} Nu trebuie să fie perfectă.`,
   addedWithoutOnboarding: (community: string) =>
     `Ai fost adăugat(ă) în ${esc(community)}. Ca să poți primi memento-uri și să-ți vezi progresul, citește regulile mai jos.`,
 
@@ -153,7 +153,7 @@ const ro = {
   reminder1: (elapsed: string) =>
     `Au trecut ${elapsed} de la ultima ta contribuție. Poate astăzi găsești un minut pentru tine și vocea ta. Nu trebuie să fie ceva perfect.`,
   reminder1New: (elapsed: string) =>
-    `Au trecut ${elapsed} de când ai intrat în comunitate. Prima înregistrare poate fi foarte simplă: un minut despre ziua ta. Nu trebuie să fie ceva perfect.`,
+    `Au trecut ${elapsed} de când ai intrat în comunitate. Prima înregistrare e o prezentare simplă: cine ești, de ce ai venit și de ce ai avea nevoie. Nu trebuie să fie ceva perfect.`,
   reminder2: (remaining: string) =>
     `A trecut ceva timp de la ultima ta filmare. Dacă vrei să rămâi în comunitate, mai ai aproximativ ${remaining} pentru a trimite o nouă contribuție.`,
   removed: (elapsed: string) =>
@@ -170,7 +170,7 @@ const ro = {
     if (p.total === 0) {
       return `<b>Progresul tău</b>\n\nÎncă nu ai nicio înregistrare numărată.` +
         (p.remaining ? `\n\nTimp rămas pentru prima înregistrare: <b>${p.remaining}</b>.` : '') +
-        `\n\nPrima e cea mai grea. Poate fi un minut despre orice.`;
+        `\n\nPrima e cea mai grea. Începe cu o prezentare: cine ești, de ce ai venit și de ce ai avea nevoie.`;
     }
     const lines = [
       `<b>Progresul tău</b>`,
@@ -195,6 +195,7 @@ const ro = {
 
   // ───────────── Prompts ─────────────
   promptIntro: 'O idee pentru azi (opțională):',
+  promptFirst: 'Pentru început:',
   dailyPrompt: 'Ideea zilei, dacă îți trebuie una:',
 
   // ───────────── Notification settings & privacy ─────────────

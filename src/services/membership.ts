@@ -4,6 +4,7 @@ import {
   eventStmt, getLatestMembership, getOpenMembership, getRegistration, getUser, logError, upsertUser, type MembershipRow,
 } from '../db/repo';
 import { t } from '../i18n';
+import { INTRO_PROMPT } from '../content/prompts.ro';
 import { inline, mainMenu, rulesParams } from './ui';
 import { safeDm } from './notify';
 
@@ -54,7 +55,7 @@ export async function openMembership(
     const u = await getUser(ctx, user.id);
     if (u?.can_dm) {
       if (registered) {
-        await safeDm(ctx, user.id, t().welcomeInGroupPrivate(ctx.settings.community_name), { reply_markup: mainMenu() });
+        await safeDm(ctx, user.id, t().welcomeInGroupPrivate(ctx.settings.community_name, INTRO_PROMPT), { reply_markup: mainMenu() });
       } else {
         await safeDm(ctx, user.id, t().addedWithoutOnboarding(ctx.settings.community_name) + '\n\n' + t().rules(rulesParams(ctx)), {
           reply_markup: inline([[[t().btn.acceptRules, 'ob:accept']]]),

@@ -353,9 +353,23 @@ describe('participant menu', () => {
     const texts = tg.dmsTo(60);
     expect(texts[0]).toContain('Progresul tău');
     expect(texts[1]).toContain('Regulile');
-    expect(texts[2]).toContain('O idee pentru azi');
+    expect(texts[2]).toContain('Pentru început');
     expect(texts[3]).toContain('Setări');
     expect(texts[4]).toContain('Ești deja în grup');
     expect(tg.of('sendMessage').every((c) => Number(c.params.chat_id) > 0)).toBe(true);
+  });
+});
+
+describe('introduction video as first topic', () => {
+  it('new members are asked to introduce themselves first; later they get random ideas', async () => {
+    await onboard(tg, user(70));
+    expect(tg.dmsTo(70).some((t) => t.includes('Prima ta înregistrare e o prezentare'))).toBe(true);
+    tg.reset();
+    await send(tg, privateText(user(70), 'Inspiră-mă'));
+    expect(tg.dmsTo(70)[0]).toContain('cine ești, de ce ai venit');
+    await send(tg, groupMessage(user(70), video(90)));
+    tg.reset();
+    await send(tg, privateText(user(70), 'Inspiră-mă'));
+    expect(tg.dmsTo(70)[0]).toContain('O idee pentru azi');
   });
 });
