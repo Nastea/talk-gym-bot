@@ -1,0 +1,31 @@
+// Cloudflare Worker configuration for Talk Gym.
+// Secrets (TELEGRAM_BOT_TOKEN) are NOT stored here. They are set with
+// `wrangler secret put` by the GitHub deploy workflow.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "talk-gym-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Runs every minute. The heavy inactivity check only runs every
+  // `sweep_every_minutes` (default 5), or every minute in test mode.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "talk-gym",
+      // Filled in automatically by the deploy workflow (scripts/ci-prepare.sh).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Comma-separated Telegram user IDs that are bot administrators in
+    // addition to the group owner who ran /setup. Example: "12345,67890"
+    "ADMIN_USER_IDS": "",
+    // "true" allows the admin to switch on test mode (minutes instead of hours).
+    // Set to "false" for the real community.
+    "ALLOW_TEST_MODE": "true"
+  }
+}

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development with `npm run dev`. NEVER commit .dev.vars.
+# In production these come from Cloudflare secrets (set by the deploy workflow).
+TELEGRAM_BOT_TOKEN=123456:replace-with-a-test-bot-token
+ADMIN_USER_IDS=
+ALLOW_TEST_MODE=true

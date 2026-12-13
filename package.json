@@ -1,0 +1,23 @@
+{
+  "name": "talk-gym-bot",
+  "version": "1.0.0",
+  "description": "Talk Gym Telegram community bot (Cloudflare Workers + D1)",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply talk-gym --local"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@grammyjs/types": "^5.2.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  },
+  "private": true,
+  "type": "module"
+}
