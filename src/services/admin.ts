@@ -252,10 +252,10 @@ function fmtValue(v: unknown): string {
 async function showSettingsAdmin(ctx: Ctx, chatId: number, editId?: number): Promise<void> {
   const a = ta();
   const s = ctx.settings as unknown as Record<string, unknown>;
-  const keys = ['community_name', ...Object.keys(NUMERIC_EDITABLE)];
+  const keys = ['community_name', 'feedback_admin_name', ...Object.keys(NUMERIC_EDITABLE)];
   const lines = [...keys, ...BOOLEAN_FEATURES].map((k) => `${a.settingLabel[k] ?? k}: <b>${fmtValue(s[k])}</b>`);
   if (testMode(ctx)) lines.push(`\n<b>Mod test pornit</b> până la ${formatDateTime(ctx.settings.test_mode_until)}: pragurile în ore sunt citite ca minute.`);
-  const rows: Row[] = [[[a.btn.editName, 'ad:sv:community_name']]];
+  const rows: Row[] = [[[a.btn.editName, 'ad:sv:community_name'], [a.settingLabel.feedback_admin_name, 'ad:sv:feedback_admin_name']]];
   const numeric = Object.keys(NUMERIC_EDITABLE);
   for (let i = 0; i < numeric.length; i += 2) {
     rows.push(numeric.slice(i, i + 2).map((k) => [a.settingLabel[k] ?? k, `ad:sv:${k}`] as [string, string]));
@@ -276,11 +276,11 @@ export async function handleAdminInput(ctx: Ctx, from: User, state: string, data
   }
   if (state === 'admin_set' && data) {
     const key = data as SettingKey;
-    if (key === 'community_name') {
-      const name = text.trim().slice(0, 64);
+    if (key === 'community_name' || key === 'feedback_admin_name') {
+      const name = text.trim().slice(0, key === 'community_name' ? 64 : 24);
       if (!name) { await ctx.tg.sendMessage(from.id, a.cancelled); return; }
-      await saveSetting(ctx.db, 'community_name', name, ctx.now, from.id);
-      ctx.settings.community_name = name;
+      await saveSetting(ctx.db, key, name, ctx.now, from.id);
+      (ctx.settings as unknown as Record<string, unknown>)[key] = name;
     } else {
       const range = NUMERIC_EDITABLE[key];
       const n = Number(text.trim().replace(',', '.'));
@@ -414,9 +414,10 @@ export async function handleAdminCallback(ctx: Ctx, cq: CallbackQuery, data: str
     case 'set': return showSettingsAdmin(ctx, chatId, editId);
     case 'sv': {
       const key = parts[2] as SettingKey;
-      if (key !== 'community_name' && !NUMERIC_EDITABLE[key]) return;
+      const isText = key === 'community_name' || key === 'feedback_admin_name';
+      if (!isText && !NUMERIC_EDITABLE[key]) return;
       await setChatState(ctx, from.id, 'admin_set', key);
-      const prompt = key === 'community_name' ? a.namePrompt : a.valuePrompt(a.settingLabel[key] ?? key, String(ctx.settings[key]));
+      const prompt = isText ? (key === 'community_name' ? a.namePrompt : a.feedbackNamePrompt) : a.valuePrompt(a.settingLabel[key] ?? key, String(ctx.settings[key]));
       await ctx.tg.sendMessage(chatId, prompt, { reply_markup: { force_reply: true } as never });
       return;
     }

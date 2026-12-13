@@ -39,7 +39,9 @@ const ro = {
     cancel: 'Anulează',
     confirm: 'Da, confirm',
     feedbackYes: 'Vreau feedback',
-    feedbackNo: 'Doar practic',
+    feedbackGroup: 'Feedback de la grup',
+    feedbackAdmin: (name: string) => `Feedback de la ${name}`,
+    feedbackNo: 'Fără feedback',
     feedbackChange: 'Schimbă alegerea',
     deleteMyData: 'Șterge datele mele',
   },
@@ -75,9 +77,9 @@ const ro = {
     `<b>Cum ne purtăm</b>\n` +
     `• Imperfecțiunea e binevenită. Exersăm, nu concurăm.\n` +
     `• Nu redistribui înregistrările altor membri fără acordul lor.\n` +
-    `• Sub fiecare înregistrare, autorul poate alege „Vreau feedback” sau „Doar practic”. Până alege, considerăm că nu vrea feedback corectiv.\n` +
+    `• Implicit, la înregistrări oferim doar susținere, fără feedback corectiv. Autorul poate cere feedback cu butonul „Vreau feedback” de sub înregistrare.\n` +
     `• Când cineva cere feedback: descrie ce ai observat, nu persoana; spune ce a mers bine; oferă sugestii concrete; vorbește din experiența ta de spectator. Fără interpretări psihologice, judecăți personale sau coaching nesolicitat.\n` +
-    `• Când cineva a ales „Doar practic”: apreciere, încurajare, rezonanță. Fără corecturi.\n` +
+    `• Când cineva nu a cerut feedback: apreciere, încurajare, rezonanță. Fără corecturi.\n` +
     `• Nu e obligatoriu să dai feedback altora.\n\n` +
     `<b>Despre originalitate</b>\n` +
     `Botul verifică doar durata înregistrării. Faptul că înregistrarea e a ta și că vorbești cu adevărat ține de încrederea dintre noi.`,
@@ -134,9 +136,14 @@ const ro = {
     `Îmi pare rău: te-am scos din ${esc(community)} chiar în momentul în care trimiteai o înregistrare. Am numărat-o. Te rog să revii în grup cu linkul de mai jos.`,
 
   // ───────────── Feedback preference (in the group, replying to a recording) ─────────────
-  feedbackPending: 'Vrei feedback la această înregistrare? Până când autorul alege, membrii oferă doar susținere, fără corecturi.',
+  /** Default under every counted recording: no corrective feedback until the author asks. */
+  feedbackPending: 'Doar practic — reacțiile de susținere sunt binevenite, fără feedback corectiv. Dacă autorul vrea feedback, apasă butonul de mai jos.',
   feedbackRequested: 'Deschis(ă) la feedback — observațiile și sugestiile constructive sunt binevenite.',
+  feedbackRequestedAdmin: (name: string) =>
+    `Feedback cerut de la ${esc(name)}. Pentru ceilalți: doar practic — reacțiile de susținere sunt binevenite, fără feedback corectiv.`,
   feedbackPracticeOnly: 'Doar practic — reacțiile de susținere sunt binevenite, fără feedback corectiv.',
+  feedbackAdminNotice: (author: string, link: string | null) =>
+    `<b>${esc(author)}</b> a cerut feedback de la tine la o înregistrare.` + (link ? `\n${link}` : ''),
   feedbackChoose: 'Alege din nou:',
   feedbackOnlyAuthor: 'Doar autorul înregistrării poate alege.',
   feedbackSaved: 'Am salvat alegerea.',

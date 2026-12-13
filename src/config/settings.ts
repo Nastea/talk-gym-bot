@@ -39,6 +39,10 @@ export const DEFAULT_SETTINGS = {
   /** Feature switches. */
   reminders_enabled: true,
   feedback_buttons_enabled: true,
+  /** Show a second button "Feedback de la <feedback_admin_name>" (sends the admin a private notice). */
+  feedback_admin_option: false,
+  /** Name shown on that button. */
+  feedback_admin_name: 'Anastasia',
   private_confirmations_enabled: true,
   daily_prompts_enabled: false,
   /** Local hour (Europe/Chisinau) when opted-in members receive the daily prompt. */
@@ -84,7 +88,7 @@ export const NUMERIC_EDITABLE: Partial<Record<SettingKey, { min: number; max: nu
 };
 
 export const BOOLEAN_FEATURES: SettingKey[] = [
-  'reminders_enabled', 'feedback_buttons_enabled', 'private_confirmations_enabled', 'daily_prompts_enabled',
+  'reminders_enabled', 'feedback_buttons_enabled', 'feedback_admin_option', 'private_confirmations_enabled', 'daily_prompts_enabled',
 ];
 
 export async function loadSettings(db: Db, communityId = 1): Promise<Settings> {

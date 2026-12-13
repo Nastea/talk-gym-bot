@@ -29,6 +29,7 @@ const adminRo = {
   searchPrompt: 'Scrie numele, username-ul sau ID-ul persoanei:',
   valuePrompt: (label: string, current: string) => `Scrie noua valoare pentru <b>${label}</b> (acum: ${current}):`,
   namePrompt: 'Scrie noul nume al comunității (max. 64 de caractere):',
+  feedbackNamePrompt: 'Scrie numele care apare pe butonul „Feedback de la …” (max. 24 de caractere):',
   invalidValue: (min: number, max: number) => `Valoare invalidă. Trimite un număr între ${min} și ${max}.`,
   thresholdOrder: 'Pragurile trebuie să fie în ordinea: memento 1 < memento 2 < eliminare, iar timpul pentru membri noi trebuie să permită ambele memento-uri. Nu am salvat.',
   saved: 'Am salvat.',
@@ -88,7 +89,7 @@ const adminRo = {
   } as Record<string, string>,
   settings: (lines: string) => `<b>Setări</b>\n\n${lines}\n\n<i>Apasă pe o setare ca s-o modifici.</i>`,
   settingLabel: {
-    community_name: 'Numele comunității', min_duration_sec: 'Durata minimă (secunde)', reminder1_hours: 'Primul memento (ore)',
+    community_name: 'Numele comunității', feedback_admin_name: 'Nume pe butonul de feedback', feedback_admin_option: 'Buton „Feedback de la …”', min_duration_sec: 'Durata minimă (secunde)', reminder1_hours: 'Primul memento (ore)',
     reminder2_hours: 'Memento final (ore)', removal_hours: 'Eliminare (ore)', new_member_hours: 'Timp pentru membri noi (ore)',
     min_notice_hours: 'Preaviz minim după memento final (ore)', daily_prompt_hour: 'Ora ideii zilnice (0–23)',
     invite_ttl_hours: 'Valabilitatea linkului (ore)', max_removals_per_run: 'Eliminări maxime per rulare',

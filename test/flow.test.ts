@@ -195,35 +195,69 @@ describe('feedback preference per recording', () => {
   let subId: number;
   let fbMsg: number;
   beforeEach(async () => {
-    await onboard(tg, user(30));
-    await send(tg, groupMessage(user(30), video(90)));
+    await onboard(tg, user(30, 'Dana'));
+    await send(tg, groupMessage(user(30, 'Dana'), video(90)));
     const [s] = await q<{ id: number; feedback_message_id: number }>('SELECT id, feedback_message_id FROM submissions');
     subId = s.id;
     fbMsg = s.feedback_message_id;
     tg.reset();
   });
+  const press = (who: number, action: string) => send(tg, callback(user(who, 'Dana'), `fb:${subId}:${action}`, { chat: GROUP, id: fbMsg }));
+  const pref = async () => (await q<{ feedback_pref: string; feedback_from: string | null }>('SELECT feedback_pref, feedback_from FROM submissions'))[0];
 
-  it('the author can request feedback; the bot edits its own message', async () => {
-    await send(tg, callback(user(30), `fb:${subId}:f`, { chat: GROUP, id: fbMsg }));
-    expect((await q('SELECT feedback_pref FROM submissions'))[0].feedback_pref).toBe('feedback_requested');
+  it('default is no corrective feedback, with a single "Vreau feedback" button', async () => {
+    await resetDb(); tg = new FakeTelegram();
+    await onboard(tg, user(30)); tg.reset();
+    await send(tg, groupMessage(user(30), video(90)));
+    const reply = tg.of('sendMessage').find((c) => c.params.chat_id === GROUP)!;
+    expect(reply.params.text).toContain('fără feedback corectiv');
+    const kb = JSON.stringify(reply.params.reply_markup);
+    expect(kb).toContain('Vreau feedback');
+    expect(kb).not.toContain('Anastasia');
+    expect((await pref()).feedback_pref).toBe('pending');
+  });
+
+  it('the author can ask the group; the bot edits its own message', async () => {
+    await press(30, 'g');
+    expect(await pref()).toEqual({ feedback_pref: 'feedback_requested', feedback_from: 'group' });
     const edit = tg.of('editMessageText')[0].params;
     expect(edit.message_id).toBe(fbMsg);
     expect(edit.text).toContain('Deschis(ă) la feedback');
     expect(tg.of('sendMessage')).toHaveLength(0); // no new messages
   });
 
-  it('practice only, then change of mind', async () => {
-    await send(tg, callback(user(30), `fb:${subId}:p`, { chat: GROUP, id: fbMsg }));
-    expect(tg.of('editMessageText')[0].params.text).toContain('Doar practic');
-    await send(tg, callback(user(30), `fb:${subId}:c`, { chat: GROUP, id: fbMsg }));
-    expect(JSON.stringify(tg.of('editMessageText')[1].params.reply_markup)).toContain(`fb:${subId}:f`);
-    await send(tg, callback(user(30), `fb:${subId}:f`, { chat: GROUP, id: fbMsg }));
-    expect((await q('SELECT feedback_pref FROM submissions'))[0].feedback_pref).toBe('feedback_requested');
+  it('optional admin button: asking the admin notifies them privately with a link', async () => {
+    await setSettings({ feedback_admin_option: true });
+    await press(30, 'a');
+    expect(await pref()).toEqual({ feedback_pref: 'feedback_requested', feedback_from: 'admin' });
+    expect(tg.of('editMessageText')[0].params.text).toContain('Feedback cerut de la Anastasia');
+    const notice = tg.dmsTo(OWNER)[0];
+    expect(notice).toContain('Dana');
+    expect(notice).toContain('https://t.me/c/1234567890/');
+    await press(30, 'a'); // pressing again does not spam the admin
+    expect(tg.dmsTo(OWNER)).toHaveLength(1);
+  });
+
+  it('change of mind back to no feedback', async () => {
+    await press(30, 'g');
+    await press(30, 'c');
+    expect(JSON.stringify(tg.of('editMessageText')[1].params.reply_markup)).toContain(`fb:${subId}:p`);
+    await press(30, 'p');
+    expect(await pref()).toEqual({ feedback_pref: 'practice_only', feedback_from: null });
+    expect(tg.of('editMessageText')[2].params.text).toContain('Doar practic');
+  });
+
+  it('two buttons when the admin option is switched on', async () => {
+    await setSettings({ feedback_admin_option: true });
+    await send(tg, groupMessage(user(30), video(90)));
+    const kb = JSON.stringify(tg.of('sendMessage').find((c) => c.params.chat_id === GROUP)!.params.reply_markup);
+    expect(kb).toContain('Feedback de la grup');
+    expect(kb).toContain('Feedback de la Anastasia');
   });
 
   it('other members cannot change the preference', async () => {
-    await send(tg, callback(user(31), `fb:${subId}:f`, { chat: GROUP, id: fbMsg }));
-    expect((await q('SELECT feedback_pref FROM submissions'))[0].feedback_pref).toBe('pending');
+    await press(31, 'g');
+    expect((await pref()).feedback_pref).toBe('pending');
     const ans = tg.of('answerCallbackQuery')[0].params;
     expect(ans.show_alert).toBe(true);
     expect(ans.text).toContain('Doar autorul');
@@ -232,15 +266,15 @@ describe('feedback preference per recording', () => {
 
   it('duplicate callbacks are harmless', async () => {
     tg.overrides.set('editMessageText', () => { throw new TgError(400, 'Bad Request: message is not modified'); });
-    await send(tg, callback(user(30), `fb:${subId}:f`, { chat: GROUP, id: fbMsg }));
-    await send(tg, callback(user(30), `fb:${subId}:f`, { chat: GROUP, id: fbMsg }));
+    await press(30, 'g');
+    await press(30, 'g');
     expect(await q("SELECT * FROM events WHERE type = 'feedback_pref_set'")).toHaveLength(1);
-    expect(await q("SELECT * FROM error_log")).toHaveLength(0);
+    expect(await q('SELECT * FROM error_log')).toHaveLength(0);
   });
 
   it('deleted bot message is handled gracefully', async () => {
     tg.overrides.set('editMessageText', () => { throw new TgError(400, 'Bad Request: message to edit not found'); });
-    const res = await send(tg, callback(user(30), `fb:${subId}:p`, { chat: GROUP, id: fbMsg }));
+    const res = await press(30, 'p');
     expect(res.status).toBe(200);
     expect(tg.of('answerCallbackQuery')[0].params.text).toContain('nu mai este disponibilă');
   });

@@ -121,7 +121,7 @@ export async function handleGroupMessage(ctx: Ctx, msg: Message): Promise<void> 
   if (ctx.settings.feedback_buttons_enabled && sub) {
     try {
       const reply = await ctx.tg.sendMessage(msg.chat.id, t().feedbackPending, {
-        reply_to_message_id: msg.message_id, disable_notification: true, reply_markup: feedbackKeyboard(sub.id, 'pending'),
+        reply_to_message_id: msg.message_id, disable_notification: true, reply_markup: feedbackKeyboard(ctx, sub.id, 'initial'),
       });
       await ctx.db.run('UPDATE submissions SET feedback_message_id = ? WHERE id = ?', reply.message_id, sub.id);
     } catch (e) {
